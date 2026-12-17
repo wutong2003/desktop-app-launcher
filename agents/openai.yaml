@@ -1,0 +1,6 @@
+interface:
+  display_name: "Desktop App Launcher"
+  short_description: "Launch, inspect, restart, or safely close a Windows desktop app."
+  default_prompt: "Use $desktop-app-launcher to launch, inspect, restart, or close a Windows desktop application safely."
+policy:
+  allow_implicit_invocation: true
