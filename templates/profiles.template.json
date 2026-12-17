@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "profiles": [
+    {
+      "name": "Example App",
+      "path": "C:\\Path\\To\\Example.exe",
+      "process_name": "Example",
+      "requires_elevation": false,
+      "window_title_pattern": ""
+    }
+  ]
+}
