@@ -49,6 +49,12 @@ An agent can call `Start-Process`, process queries, or Win32 APIs directly, but 
 
 It does not make an application itself start faster, and cannot automate UAC clicks or eliminate a heavy app's initialization. Its value is removing agent-side path searches, failed retries, window confusion, and inconsistent status handling.
 
+## Requirements: Java is not required
+
+- **No Java, JDK, or JRE is required**, and the package does not depend on Python or Node.js.
+- It requires Windows PowerShell 5.1 and .NET Framework 4.x that ship with Windows 10/11. `DesktopInterop.dll` is compiled locally in the user cache from the included `DesktopInterop.cs` source using the system `csc.exe`.
+- On a stripped or hardened Windows image without `csc.exe`, v0.3.0 has no no-compiler fallback; `doctor.ps1` reports `interop_build_input` as failed instead of silently downloading tools or faking success.
+
 ## Install and first-time setup
 
 1. Copy or clone this repository into the Codex user skills directory as `desktop-app-launcher` (or let another agent read the repository structure and follow `SKILL.md`).
@@ -62,6 +68,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\self-test.ps1"
 ```
 
 The first index build checks elevation for every indexed executable and may take tens of seconds. Later rebuilds reuse cached hints. If `csc.exe` is unavailable, `doctor.ps1` reports the blocker instead of faking success.
+
+### Copy-paste prompt for an agent
+
+Send this directly to an agent that can access GitHub:
+
+> Please fetch and install the `desktop-app-launcher` skill from https://github.com/wutong2003/desktop-app-launcher. Read `SKILL.md` and `BOOTSTRAP_PROMPT.md`, inspect this computer, run `scripts\doctor.ps1`, `scripts\ensure-interop.ps1`, `scripts\build-app-index.ps1`, and `scripts\self-test.ps1`, and verify one launch and one status check per `SKILL.md`. If anything fails, follow `SELF_HEAL_PROMPT.md` and report the result. Do not modify the shared skill or write local profiles, index, or logs back to the repository.
 
 ## Usage
 
