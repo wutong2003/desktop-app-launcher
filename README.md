@@ -49,6 +49,12 @@
 
 需要说明的是：它不会让应用本身启动得更快，也不能自动化 UAC 点击或消除大型应用自身的初始化时间；它的价值是消除 Agent 侧的路径搜索、错误重试、窗口误判和状态混乱。
 
+## 依赖说明：不需要 Java
+
+- **不需要安装 Java、JDK 或 JRE**，也不依赖 Python 或 Node.js。
+- 需要 Windows 10/11 自带的 Windows PowerShell 5.1 和 .NET Framework 4.x；`DesktopInterop.dll` 默认由随包 `DesktopInterop.cs` 通过系统自带的 `csc.exe` 在用户目录本地编译。
+- 极少数精简或受控的 Windows 环境如果缺少 `csc.exe`，当前 v0.3.0 没有免编译回退；`doctor.ps1` 会明确报告 `interop_build_input` 失败，不会静默下载或伪造成功。
+
 ## 安装与首次准备
 
 1. 把本仓库放入 Codex 用户技能目录，目录名使用 `desktop-app-launcher`。如果使用其他 Agent，保留仓库结构并遵循 `SKILL.md` 即可。
@@ -62,6 +68,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\self-test.ps1"
 ```
 
 首次索引会对每个可执行文件做权限预检，可能持续几十秒；之后的重建会复用已有结果。缺少 `csc.exe` 时，`doctor` 会明确报告阻塞原因，不会伪造成功。
+
+### 可复制给 Agent 的安装提示词
+
+把下面这段直接发给能够访问 GitHub 的 Agent：
+
+> 请从 https://github.com/wutong2003/desktop-app-launcher 获取并安装 `desktop-app-launcher` Skill。先阅读仓库里的 `SKILL.md` 和 `BOOTSTRAP_PROMPT.md`，检查当前电脑环境；按步骤运行 `scripts\doctor.ps1`、`scripts\ensure-interop.ps1`、`scripts\build-app-index.ps1`、`scripts\self-test.ps1`，并按 `SKILL.md` 验证一次启动和状态检查。遇到问题按 `SELF_HEAL_PROMPT.md` 处理并报告结果。不要修改共享包，不要把本机 profile、索引或日志写回仓库。
 
 ## 日常使用
 
