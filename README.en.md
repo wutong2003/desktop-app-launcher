@@ -1,38 +1,45 @@
 # desktop-app-launcher
 
-A Windows desktop application launching and management **Skill** for AI agents. It lets an agent understand the apps on a machine, then reliably launch, activate, inspect, gracefully close, or safely restart them, with bounded self-guided recovery when something goes wrong.
+Help AI agents act like a user who knows this Windows machine: reliably launch, switch to, inspect, gracefully close, and restart desktop applications.
+
+A portable Agent **Skill** for Codex and other agents that can read `SKILL.md`.
 
 Current version: **v0.3.0** · English · [中文（默认）](README.md)
 
-## What it is
+## The problem it solves
 
-- A portable Agent Skill: place it in a Codex user skills directory for discovery, or let any agent that can read `SKILL.md` or instruction files use it.
-- It is not tied to a specific plugin framework or extra runtime; commands, parameters, statuses, and troubleshooting live in `SKILL.md` and on-demand references.
-- The shared package contains no personal paths; app indexes, local profiles, and temporary logs stay in each machine's user directory.
+When an agent invokes system commands directly, it has to answer the same questions every time: where is the app installed, is it already running, which process owns its window, does it need administrator rights, is slow startup normal, and should a failed attempt be retried?
 
-## What it can do
+This skill turns that experience into a stable workflow: **understand the environment, consult the index, launch or reuse the instance, then use a consistent result to decide the next step**. It is not tied to a specific agent framework, and users do not need to memorize commands.
 
-- Build a rebuildable index from Start Menu/Desktop shortcuts and registered system apps; find apps by name.
-- Launch or activate an app, reusing an existing instance instead of duplicating it.
-- Read-only inspection of running processes and visible windows, without changing focus.
-- Graceful close and safe restart: sends a close request without force-killing; relaunches only after the old instance exits.
-- Handles common two-stage launchers and administrator permission requirements, asking the user to confirm through the system UAC prompt when needed.
-- Returns a consistent status and staged timing result, with on-demand recovery guidance for failures.
-- Stores special app details in a machine-local `profiles.local.json`, keeping the shared package clean.
+## Typical scenarios
 
-## Why use it instead of raw agent calls
+- “Open or switch to a desktop app.”
+- “Is this app currently running?”
+- “Gracefully close it, or restart it.”
+- The app needs administrator rights and a UAC confirmation.
+- A two-stage launcher uses a different process for the real window.
+- A name is wrong or ambiguous, startup is slow, or several windows match.
 
-An agent can call `Start-Process` or raw window APIs directly, but then it must improvise path lookup, duplicate-instance handling, permission prompts, window ownership, slow startup, and retries on every run.
+## How it works
 
-This skill codifies that workflow:
+1. **Build an index**: discover apps from Start Menu/Desktop shortcuts and system app registrations; keep a rebuildable local index.
+2. **Resolve a plan**: find the app by name, combine it with machine-local profiles and an elevation preflight.
+3. **Launch or reuse**: bring an existing instance forward; launch only when no instance exists.
+4. **Confirm and recover**: wait for a valid visible window and return a consistent status; load on-demand recovery prompts with bounded retries when needed.
 
-- **Less trial and error**: look up the index and local profile first; handle wrong or ambiguous names explicitly.
-- **More reliable**: reuse existing instances, discover same-directory child processes, distinguish real windows from tray/floating widgets.
-- **Bounded behavior**: never kill on timeout, never force-kill on close, stop when UAC is canceled, limit retries.
-- **Consistent across agents**: one structured result contract and one recovery playbook.
-- **Portable**: no personal data in the shared package; local specialization stays in the machine overlay.
+## Compared with raw agent calls
 
-It does not make an app itself start faster or automate UAC clicks. Its value is removing agent-side searches, misjudgments, ineffective retries, and inconsistent state handling.
+| Area | Ad-hoc raw calls | This skill |
+|---|---|---|
+| Finding the app | Search paths every time; easy to guess wrong | Index lookup; explicit handling of ambiguous names |
+| Existing instance | Duplicate launches or wrong process guessing | Reuse instances; discover child processes in the install directory |
+| Admin rights | Improvise after a failed normal launch | Preflight and go straight through one UAC prompt |
+| Close/restart | Risk of killing processes | Graceful close only; no restart while processes remain |
+| Failure handling | Each model improvises | Unified statuses, bounded retries, on-demand recovery guidance |
+| Machine portability | Hard-coded personal paths leak | Shared package separated from per-machine configuration |
+
+Its value is removing path searches, misjudgments, ineffective retries, and inconsistent state handling, not making an app itself start faster. App initialization and UAC confirmation remain controlled by Windows and the app.
 
 ## Requirements
 
@@ -45,21 +52,29 @@ Send this directly to an agent that can access GitHub:
 
 > Please fetch and install the `desktop-app-launcher` skill from https://github.com/wutong2003/desktop-app-launcher. Read `SKILL.md` and `BOOTSTRAP_PROMPT.md`, inspect this computer, complete setup and verification as described, and report the result. If anything fails, follow `SELF_HEAL_PROMPT.md`. Do not modify the shared package or write local configuration back to the repository.
 
-The agent reads the instructions inside the skill and handles the setup itself; users do not need to memorize or run manual commands from this README.
+The agent reads the skill documentation and handles setup and verification automatically; users do not need to run manual install commands from this README.
+
+## Design principles
+
+- **Portable**: no personal paths, index, logs, or profiles in the shared package.
+- **Graceful**: never kill processes, force-close apps, or download/install software automatically.
+- **Permission-aware**: never bypass UAC or sandboxes; stop when the user cancels.
+- **Readable results**: return consistent status and next-step guidance, not vague prose.
+- **Bounded recovery**: one safe recovery per class; stop and explain evidence when user input is needed.
 
 ## Scope
 
-- Supported: Windows 10/11 desktop `.exe` targets and `.lnk` shortcuts to `.exe`, including common two-stage launchers inside the install directory.
-- Not supported in v0.3.0: UWP/Store apps, URLs/browser tabs, macOS, Linux, force-killing processes, and window processes outside the install directory that cannot be identified.
-- When an app itself starts slowly, requires a UAC click, or only has a tray icon with no visible window, the skill reports the boundary instead of bypassing or force-killing.
+- Supported: Windows 10/11 desktop `.exe` and `.lnk` to `.exe`, including common two-stage launchers inside the install directory.
+- Not supported in v0.3.0: UWP/Store apps, URLs/browser tabs, macOS, Linux, force-killing, and launchers whose window process cannot be identified.
+- Tray-only apps with no visible window report their state instead of being force-killed.
 
 ## Skill documentation
 
 - [SKILL.md](SKILL.md): main agent instructions and operating rules
 - [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md): new-machine setup prompt
 - [SELF_HEAL_PROMPT.md](SELF_HEAL_PROMPT.md): failure self-reminder and recovery prompt
-- [references/troubleshooting.md](references/troubleshooting.md): status playbook
 - [references/methodology.md](references/methodology.md): general workflow experience
+- [references/troubleshooting.md](references/troubleshooting.md): status playbook
 
 ## License
 
